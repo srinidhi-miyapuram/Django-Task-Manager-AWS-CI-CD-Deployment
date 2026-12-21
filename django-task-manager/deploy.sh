@@ -18,7 +18,7 @@ set +a
 # source "$APP_DIR/venv/bin/activate"
 
 echo "Installing dependencies..."
-python3 -m pip install --no-input -r requirements.txt
+python3 -m pip3 install --no-input -r requirements.txt
 
 echo "Checking Django configuration..."
 python3 manage.py check
