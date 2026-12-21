@@ -18,16 +18,16 @@ set +a
 # source "$APP_DIR/venv/bin/activate"
 
 echo "Installing dependencies..."
-python -m pip install --no-input -r requirements.txt
+python3 -m pip install --no-input -r requirements.txt
 
 echo "Checking Django configuration..."
-python manage.py check
+python3 manage.py check
 
 echo "Applying migrations..."
-python manage.py migrate --noinput
+python3 manage.py migrate --noinput
 
 echo "Collecting static files..."
-python manage.py collectstatic --noinput
+python3 manage.py collectstatic --noinput
 
 echo "Restarting Gunicorn..."
 sudo -n /usr/bin/systemctl restart gunicorn
