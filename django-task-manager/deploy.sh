@@ -33,6 +33,6 @@ echo "Restarting Gunicorn..."
 sudo -n /usr/bin/systemctl restart gunicorn.service
 
 echo "Verifying Gunicorn..."
-sudo -n /usr/bin/systemctl is-active --quiet gunicorn.service
+sudo -n /usr/bin/systemctl is-active gunicorn.service
 
 echo "===== DJANGO DEPLOYMENT COMPLETED ====="
