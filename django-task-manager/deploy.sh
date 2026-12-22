@@ -10,9 +10,9 @@ echo "===== DJANGO DEPLOYMENT STARTED ====="
 cd "$APP_DIR"
 
 # Load production environment
-set -a
-source /etc/django-task-manager.env
-set +a
+# set -a
+# source /etc/django-task-manager.env
+# set +a
 
 # Activate existing virtual environment
 source "$APP_DIR/venv/bin/activate"
