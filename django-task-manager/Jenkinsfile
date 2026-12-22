@@ -8,7 +8,7 @@ pipeline {
     }
 
     environment {
-        APP_SERVER = '172.31.46.211'
+        APP_SERVER = '172.31.7.244'
         APP_USER = 'deploy'
         APP_DIR = '/opt/'
     }
