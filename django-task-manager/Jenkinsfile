@@ -51,7 +51,7 @@ pipeline {
                         echo "Running deployment script..."
 
                         ssh ${APP_USER}@${APP_SERVER} \
-                            "cd ${APP_DIR} && bash django-task-manager/deploy.sh"
+                            "cd ${APP_DIR} && bash deploy.sh"
                     '''
                 }
             }
