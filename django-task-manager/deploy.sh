@@ -15,7 +15,7 @@ cd "$APP_DIR"
 # set +a
 
 # Activate existing virtual environment
-source "$APP_DIR/venv/bin/activate"
+source "$APP_DIR/.venv/bin/activate"
 
 echo "Installing dependencies..."
 python3 -m pip3 install --no-input -r requirements.txt
