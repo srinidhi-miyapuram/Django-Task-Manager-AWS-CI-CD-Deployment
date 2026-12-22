@@ -45,7 +45,7 @@ pipeline {
                             --exclude='media/' \
                             --exclude='staticfiles/' \
                             --exclude='__pycache__/' \
-                            ./ \
+                            ./django-task-manager/ \
                             ${APP_USER}@${APP_SERVER}:${APP_DIR}/
 
                         echo "Running deployment script..."
