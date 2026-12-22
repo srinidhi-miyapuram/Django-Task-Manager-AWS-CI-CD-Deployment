@@ -30,9 +30,9 @@ echo "Collecting static files..."
 python3 manage.py collectstatic --noinput
 
 echo "Restarting Gunicorn..."
-sudo -n /usr/bin/systemctl restart gunicorn
+sudo -n /usr/bin/systemctl restart gunicorn.service
 
 echo "Verifying Gunicorn..."
-sudo -n /usr/bin/systemctl is-active --quiet gunicorn
+sudo -n /usr/bin/systemctl is-active --quiet gunicorn.service
 
 echo "===== DJANGO DEPLOYMENT COMPLETED ====="
