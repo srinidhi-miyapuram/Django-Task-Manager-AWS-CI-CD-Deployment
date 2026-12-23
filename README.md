@@ -1,341 +1,126 @@
-# aws-ec2-django-nginx-deployment
-Deploying a Django web application on AWS EC2 using Gunicorn, Nginx, Application Load Balancer and Auto Scaling.
+# Django Task Manager – AWS CI/CD Deployment
+A Django Task Manager application deployed on AWS EC2 using Jenkins CI/CD. Implements GitHub webhook-based automated deployments, Dockerized Jenkins, SSH, Gunicorn and Nginx.
 
+# Django Task Manager – AWS CI/CD Deployment
 
-# AWS EC2 Django Nginx Deployment
+A Django-based Task Manager application deployed on AWS EC2 using an automated CI/CD pipeline with Jenkins and GitHub Webhooks.
 
-A hands-on AWS deployment project demonstrating how to deploy a Django web application on Amazon EC2 using Gunicorn and Nginx, with AWS networking, Application Load Balancer and Auto Scaling.
+This project demonstrates how to automate application deployment from GitHub to an AWS EC2 instance using Jenkins, SSH and rsync.
 
-## 🚀 Project Overview
-
-This project demonstrates the deployment of a Django application on AWS using a production-style web server architecture.
-
-The application is deployed on Amazon EC2 and served through Gunicorn and Nginx. An AWS Application Load Balancer is used to distribute incoming HTTP traffic to the EC2 application instances.
-
-The project also includes Auto Scaling configuration to allow the application tier to scale based on demand.
-
-## 🏗️ Architecture
+## Architecture
 
 ```text
-                         Internet
-                            |
-                            |
-                    Application Load
-                       Balancer
-                            |
-                 +----------+----------+
-                 |                     |
-                 v                     v
-              EC2 #1                EC2 #2
-                 |                     |
-                 |                     |
-              Nginx                 Nginx
-                 |                     |
-                 v                     v
-             Gunicorn              Gunicorn
-                 |                     |
-                 v                     v
-              Django                Django
-                 |                     |
-                 +----------+----------+
-                            |
-                            v
-                    PostgreSQL / RDS
+Developer
+   |
+   | Git push
+   v
+GitHub Repository
+   |
+   | GitHub Webhook
+   v
+Jenkins (Docker on EC2)
+   |
+   | Pipeline execution
+   | Checkout source code
+   | SSH + rsync
+   v
+AWS EC2 – Django Application
+   |
+   | Install dependencies
+   | Run migrations
+   | Collect static files
+   | Restart Gunicorn
+   v
+Nginx
+   |
+   v
+Django Task Manager
 ```
 
-### Application Flow
+## Technologies Used
+
+- **Application:** Python, Django
+- **Cloud:** AWS EC2
+- **CI/CD:** Jenkins Pipeline, GitHub Webhooks
+- **Containerization:** Docker (for Jenkins)
+- **Web Server:** Nginx
+- **Application Server:** Gunicorn
+- **Deployment:** SSH, rsync
+- **Version Control:** Git, GitHub
+- **Database:** PostgreSQL (if applicable to your current deployment)
+
+## AWS Infrastructure
+
+The deployment uses two EC2 instances:
+
+**1. Jenkins Server**
+- Jenkins running inside a Docker container.
+- Jenkins Pipeline for automated deployments.
+- GitHub webhook integration.
+- SSH-based deployment to the application server.
+
+**2. Django Application Server**
+- Django application deployed directly on EC2.
+- Python virtual environment for dependencies.
+- Gunicorn as the application server.
+- Nginx as the reverse proxy.
+
+## CI/CD Workflow
+
+1. Developer pushes code changes to GitHub.
+2. GitHub webhook notifies Jenkins.
+3. Jenkins automatically triggers the Pipeline job.
+4. Jenkins checks out the latest source code.
+5. Jenkins connects to the application EC2 through SSH.
+6. rsync transfers application files.
+7. Deployment script installs dependencies.
+8. Django database migrations are applied.
+9. Static files are collected.
+10. Gunicorn is restarted.
+11. Application health is verified.
+
+## Repository Components
 
 ```text
-Client
-   |
-   v
-AWS Application Load Balancer
-   |
-   v
-Nginx :80
-   |
-   v
-Gunicorn :8000
-   |
-   v
-Django Application
-   |
-   v
-PostgreSQL Database
-```
-
-## 🛠️ Technologies Used
-
-### Application
-
-* Python
-* Django
-* PostgreSQL
-* Gunicorn
-
-### AWS
-
-* Amazon EC2
-* Application Load Balancer
-* Auto Scaling Group
-* VPC
-* Security Groups
-* IAM
-* Amazon RDS PostgreSQL
-* Amazon S3
-
-### Web / Linux
-
-* Nginx
-* Amazon Linux
-* Linux system administration
-* systemd
-
-## 🔧 Implementation
-
-### 1. AWS Infrastructure
-
-Created the AWS networking and compute infrastructure required to host the Django application.
-
-Implemented:
-
-* VPC
-* Public and private subnets
-* Route tables
-* Security groups
-* EC2 instances
-* Application Load Balancer
-* Target Group
-* Auto Scaling Group
-
-### 2. Django Deployment
-
-Deployed the Django application to an EC2 instance.
-
-The application environment was configured with:
-
-* Python
-* Python virtual environment
-* Django
-* Gunicorn
-* PostgreSQL connectivity
-* Environment-based configuration
-
-### 3. Gunicorn
-
-Configured Gunicorn as the application server responsible for running the Django application.
-
-Example:
-
-```bash
-gunicorn --bind 0.0.0.0:8000 config.wsgi:application
-```
-
-Gunicorn runs the Django application on port `8000`.
-
-### 4. Nginx
-
-Configured Nginx as the web server and reverse proxy in front of Gunicorn.
-
-```text
-Client
-   |
-   v
-Nginx :80
-   |
-   v
-Gunicorn :8000
-   |
-   v
-Django
-```
-
-Nginx handles incoming HTTP requests and forwards application requests to Gunicorn.
-
-### 5. Application Load Balancer
-
-Configured an AWS Application Load Balancer to distribute traffic to the Django application instances.
-
-Configured:
-
-* ALB
-* Listener
-* Target Group
-* Health Check
-* EC2 target registration
-
-The target group forwards traffic to the Django/Gunicorn application.
-
-### 6. Auto Scaling
-
-Configured an Auto Scaling Group to manage the EC2 application instances.
-
-The architecture allows additional application instances to be launched when required while keeping the application behind the Application Load Balancer.
-
-### 7. Database
-
-Configured the Django application to connect to PostgreSQL using environment-based database configuration.
-
-Example configuration:
-
-```text
-DB_NAME
-DB_USER
-DB_PASSWORD
-DB_HOST
-DB_PORT
-```
-
-This keeps database credentials outside the application source code.
-
-### 8. Static Files
-
-Configured Django static-file handling using:
-
-```bash
-python manage.py collectstatic
-```
-
-Static files can be served separately from application requests using Nginx or Amazon S3.
-
-## 🔐 Security
-
-Implemented AWS security controls using Security Groups.
-
-The intended traffic flow is:
-
-```text
-Internet
-   |
-   v
-ALB :80
-   |
-   v
-EC2 :80
-   |
-   v
-Gunicorn :8000
-```
-
-The application server does not need to expose Gunicorn directly to the public internet.
-
-Database access is restricted to the application tier rather than allowing unrestricted internet access.
-
-## 🩺 Health Checks
-
-Configured the ALB Target Group to monitor the health of the Django application.
-
-The ALB periodically sends HTTP health-check requests to the application target.
-
-```text
-ALB
- |
- | HTTP Health Check
- v
-EC2 :8000 / Application
- |
- +---- HTTP 200 ----> Healthy
-```
-
-## 🐛 Troubleshooting Experience
-
-During deployment, several real-world AWS and application issues were investigated and resolved.
-
-### ALB Health Check
-
-The ALB initially reported unhealthy targets.
-
-Investigated:
-
-* Security Group rules
-* Target Group configuration
-* Application port
-* Django `ALLOWED_HOSTS`
-* Health-check path
-* Gunicorn availability
-
-### Django Static Files
-
-The application initially returned an incorrect response when loading CSS through the ALB.
-
-Investigated:
-
-* Django `STATIC_URL`
-* `STATIC_ROOT`
-* `collectstatic`
-* Nginx static-file configuration
-* Response content type
-* S3/static-file architecture
-
-### AWS Connectivity
-
-Investigated connectivity between AWS components including:
-
-* EC2
-* ALB
-* Application ports
-* Security Groups
-* AWS Systems Manager
-
-These troubleshooting activities helped validate the complete request path from the load balancer to the Django application.
-
-## 📁 Project Structure
-
-```text
-aws-ec2-django-nginx-deployment/
+repository/
 │
-├── django-app/
-│   ├── manage.py
-│   ├── requirements.txt
-│   ├── config/
-│   ├── templates/
-│   └── ...
-│
-├── nginx/
-│   └── django.conf
-│
-├── systemd/
-│   └── django.service
-│
-├── scripts/
-│   └── deployment.sh
-│
-└── README.md
+├── Jenkinsfile
+├── README.md
+└── <django-project-folder>/
+    ├── manage.py
+    ├── requirements.txt
+    ├── deploy/
+    │   └── deploy.sh
+    └── ...
 ```
 
-## 🎯 What I Learned
+Adjust this structure to match the actual location of your files.
 
-Through this project I gained hands-on experience with:
+## Key Implementation Highlights
 
-* Deploying Django applications on AWS EC2
-* Linux server administration
-* Gunicorn application serving
-* Nginx reverse proxy configuration
-* AWS Application Load Balancer
-* Target Groups and health checks
-* Auto Scaling Groups
-* AWS VPC networking
-* Security Groups
-* PostgreSQL connectivity
-* Django production configuration
-* Static-file management
-* AWS Systems Manager
-* Troubleshooting application and infrastructure connectivity
+- Automated deployment triggered by GitHub pushes.
+- Jenkins hosted in Docker on a separate EC2 instance.
+- Secure SSH-based communication between EC2 instances using private networking.
+- Automated dependency installation and Django migrations.
+- Gunicorn service restart after deployment.
+- Nginx integration for serving the application.
 
-## 🔮 Future Improvements
+## Security Considerations
 
-Planned improvements for this project include:
+- Application secrets and database credentials are maintained outside the Git repository.
+- SSH access is restricted using security groups.
+- Private IP communication is used between EC2 instances.
+- Jenkins credentials are used for deployment authentication.
 
-* Serve static files with S3 & Cloudfront instead of nginx
-* Containerize the Django application using Docker
-* Push the image to Amazon ECR
-* Deploy the container using Amazon ECS
-* Deploy the application to Amazon EKS
-* Automate infrastructure using Terraform
-* Implement CI/CD using GitHub Actions
-* Add centralized logging and monitoring
-* Add HTTPS using ACM and the Application Load Balancer
+## Future Enhancements
 
-## 📌 Project Goal
+- Automated unit testing before deployment.
+- Deployment notifications.
+- Rollback strategy.
+- HTTPS configuration.
+- Infrastructure provisioning using Terraform.
+- Monitoring and centralized logging.
 
-The goal of this project is to demonstrate practical experience deploying and operating a Python Django application on AWS using commonly used cloud, Linux and DevOps technologies.
+## Author
+
+Developed as a hands-on AWS and DevOps learning project to implement an end-to-end Django CI/CD deployment workflow.
